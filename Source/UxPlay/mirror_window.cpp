@@ -56,7 +56,9 @@ bool pin_window(bool enabled) {
     if (!SetWindowPos(host, enabled ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0,
                       SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)) return false;
     CheckMenuItem(GetSystemMenu(host, FALSE), PinMenuId, MF_BYCOMMAND | (enabled ? MF_CHECKED : MF_UNCHECKED));
-    const std::wstring title = enabled ? window_title + L" · 항상 위" : window_title;
+    const std::wstring title = enabled
+        ? window_title + (japanese_ui ? L" · 常に手前に表示" : L" · 항상 위")
+        : window_title;
     SetWindowTextW(host, title.c_str());
     return true;
 }
@@ -193,7 +195,8 @@ DWORD WINAPI window_thread(void *) {
         volume_readout = make_control(L"Static", L"", SS_RIGHT | SS_CENTERIMAGE);
         HMENU menu = GetSystemMenu(host, FALSE);
         if (!video || !volume_label || !volume_track || !volume_readout || !menu ||
-            !InsertMenuW(menu, 0, MF_BYPOSITION | MF_STRING, PinMenuId, L"항상 위")) {
+            !InsertMenuW(menu, 0, MF_BYPOSITION | MF_STRING, PinMenuId,
+                         japanese_ui ? L"常に手前に表示" : L"항상 위")) {
             DestroyWindow(host);
             host = video = nullptr;
         } else {
