@@ -20,6 +20,7 @@ HFONT font;
 std::wstring window_title;
 int initial_volume;
 bool initial_pin, sized, fullscreen;
+bool japanese_ui;
 WINDOWPLACEMENT previous_placement = { sizeof(WINDOWPLACEMENT) };
 LONG_PTR previous_style;
 
@@ -186,8 +187,9 @@ DWORD WINAPI window_thread(void *) {
                                CW_USEDEFAULT, CW_USEDEFAULT, 540, 485, nullptr, nullptr, klass.hInstance, nullptr);
     if (host) {
         video = make_control(L"Static", L"", SS_BLACKRECT | WS_CLIPCHILDREN | WS_CLIPSIBLINGS);
-        volume_label = make_control(L"Static", L"음량", SS_LEFT | SS_CENTERIMAGE);
-        volume_track = make_control(TRACKBAR_CLASSW, L"음량", TBS_NOTICKS | WS_TABSTOP, VolumeId);
+        const wchar_t *volume_text = japanese_ui ? L"音量" : L"음량";
+        volume_label = make_control(L"Static", volume_text, SS_LEFT | SS_CENTERIMAGE);
+        volume_track = make_control(TRACKBAR_CLASSW, volume_text, TBS_NOTICKS | WS_TABSTOP, VolumeId);
         volume_readout = make_control(L"Static", L"", SS_RIGHT | SS_CENTERIMAGE);
         HMENU menu = GetSystemMenu(host, FALSE);
         if (!video || !volume_label || !volume_track || !volume_readout || !menu ||
@@ -230,7 +232,7 @@ DWORD WINAPI window_thread(void *) {
 }
 }
 
-uintptr_t mirror_window_start(const char *title, int volume, bool pinned) {
+uintptr_t mirror_window_start(const char *title, int volume, bool pinned, bool japanese) {
     // Use the same DPI awareness for this window and the renderer's child window.
     SetProcessDPIAware();
     int size = MultiByteToWideChar(CP_UTF8, 0, title, -1, nullptr, 0);
@@ -240,6 +242,7 @@ uintptr_t mirror_window_start(const char *title, int volume, bool pinned) {
     window_title.pop_back();
     initial_volume = volume;
     initial_pin = pinned;
+    japanese_ui = japanese;
     initialized = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     if (!initialized) return 0;
     ui_thread = CreateThread(nullptr, 0, window_thread, nullptr, 0, nullptr);

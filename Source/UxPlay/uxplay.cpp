@@ -3806,7 +3806,9 @@ int main (int argc, char *argv[]) {
 #ifdef _WIN32
         if (app_controls_lifetime && getenv("PC_AUDIO_VIDEO_CONTROLS")) {
             bool pinned = read_app_setting("PC_AUDIO_VIDEO_PINNED", 0, 1) != 0;
-            uintptr_t target = mirror_window_start(server_name.c_str(), app_volume, pinned);
+            const char *language = getenv("PC_AUDIO_LANGUAGE");
+            bool japanese = !language || strcmp(language, "ko") != 0;
+            uintptr_t target = mirror_window_start(server_name.c_str(), app_volume, pinned, japanese);
             if (!target) {
                 LOGE("Unable to create the Windows mirroring window");
                 exit(1);

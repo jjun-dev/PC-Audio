@@ -14,7 +14,7 @@ typedef struct {
     bool closed;
 } mirror_changes_t;
 
-uintptr_t mirror_window_start(const char *title, int volume, bool pinned);
+uintptr_t mirror_window_start(const char *title, int volume, bool pinned, bool japanese);
 void mirror_window_show(int width, int height);
 void mirror_window_hide(void);
 void mirror_window_set_volume(int level);

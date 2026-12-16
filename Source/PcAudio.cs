@@ -143,7 +143,7 @@ internal sealed class ReceiverPanel : UserControl
 {
     private const int DefaultVolume = 75;
     private const int MirrorMode = 1;
-    private const string NoVideoFormat = "영상 수신  ·  —";
+    private string NoVideoFormat { get { return Program.Text("영상 수신  ·  —", "映像受信  ·  —"); } }
     private static readonly string[] QualityArguments = { "", " -h265 -s 2560x1440", " -h265 -s 3840x2160" };
     private readonly Control dispatcher;
     private readonly int receiverNumber;
@@ -397,6 +397,7 @@ internal sealed class ReceiverPanel : UserControl
         start.EnvironmentVariables["PATH"] = bin + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH");
         start.EnvironmentVariables["PC_AUDIO_MANAGED"] = "1";
         start.EnvironmentVariables["PC_AUDIO_VIDEO_CONTROLS"] = "1";
+        start.EnvironmentVariables["PC_AUDIO_LANGUAGE"] = Program.Japanese ? "ja" : "ko";
         start.EnvironmentVariables["PC_AUDIO_VOLUME"] = sentVolume.ToString();
         start.EnvironmentVariables["PC_AUDIO_VIDEO_PINNED"] = videoPinned ? "1" : "0";
         start.EnvironmentVariables["GST_PLUGIN_PATH_1_0"] = plugins;
