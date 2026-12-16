@@ -1,0 +1,23 @@
+PC Audio build information
+
+Launcher: PcAudio.cs, built for x64 Windows with the .NET Framework 4 C#
+compiler and references to System, System.Drawing and System.Windows.Forms.
+
+Receiver: UxPlay from https://github.com/FDH2/UxPlay at
+dcbeb072d537521037d9a3f99e9ce00cf0a93b71, with the PC Audio changes already
+included in the UxPlay folder. The receiver is licensed under GPL-3.0.
+
+1. From an x64 MSYS2 UCRT64 shell, install the following packages using
+   pacman. Each name takes the "mingw-w64-ucrt-x86_64-" prefix.
+   gcc cmake ninja pkgconf openssl libplist gst-plugins-base
+   gst-plugins-good gst-plugins-bad gst-libav
+2. Run:
+   cmake -S UxPlay -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_DNS_SD=OFF -DNO_MARCH_NATIVE=ON
+   cmake --build build
+3. In Windows, with Node.js on PATH, stage the runtime with:
+   node PackageRuntime.js <msys64/ucrt64> <msys64/var/lib/pacman/local> <build/uxplay.exe> <staging-folder>
+4. Compile the launcher to the staging folder using csc.exe:
+   csc /target:winexe /platform:x64 /optimize+ /codepage:65001 /out:"<staging-folder>/PC Audio.exe" /reference:System.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll PcAudio.cs
+
+For the exact package versions, files, and corresponding official source
+archives, see Licenses/MSYS2-sources.tsv in this distribution.
